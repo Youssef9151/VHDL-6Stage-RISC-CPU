@@ -36,6 +36,26 @@ proc cpu_start {mem dynamic in_values intr_at} {
     force -freeze /cpu_top/reset 0
 }
 
+# INTR.IN high for one clock, n1, n2 ... clocks after OUT.PORT first shows value.
+# spec: {value n1 n2 ...}, value in hex.
+proc cpu_intr_after_out {spec} {
+    scan [lindex $spec 0] %x v
+    set bits ""
+    for {set i 31} {$i >= 0} {incr i -1} { append bits [expr {($v >> $i) & 1}] }
+    set ::cpu_intr_rel [lsort -integer [lrange $spec 1 end]]
+    set ::cpu_intr_done 0
+    when -label intr_after_out "/cpu_top/out_port == \"$bits\"" {
+        if {!$::cpu_intr_done} {
+            set ::cpu_intr_done 1
+            set pulses "0 0"
+            foreach n $::cpu_intr_rel {
+                append pulses ", 1 [expr {100 * $n - 50}]ns, 0 [expr {100 * $n + 50}]ns"
+            }
+            eval force -freeze /cpu_top/intr $pulses
+        }
+    }
+}
+
 # Run until HLT has gone through the pipeline, or max_cycles.
 proc cpu_run {max_cycles} {
     set n 0

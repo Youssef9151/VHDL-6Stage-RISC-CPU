@@ -37,6 +37,10 @@ if {!$asm_ok} {
 source cpu.tcl
 cpu_compile
 cpu_start $PROGRAM.mem $DYNAMIC $IN_VALUES $INTR_AT
+if {[info exists INTR_AFTER_OUT]} {
+    cpu_intr_after_out $INTR_AFTER_OUT
+    unset INTR_AFTER_OUT
+}
 do wave.do
 add mem /cpu_top/u_mem/ram -a hexadecimal -d hexadecimal
 cpu_run $MAX_CYCLES

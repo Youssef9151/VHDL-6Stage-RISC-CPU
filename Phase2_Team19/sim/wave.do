@@ -29,3 +29,11 @@ add wave -group Pipeline -label {EX2 result}  -radix hex /cpu_top/u_cpu/ee_res
 add wave -group Pipeline -label {WB data}     -radix hex /cpu_top/u_cpu/mw_val
 add wave -group Pipeline -label HALTED                   /cpu_top/u_cpu/halted
 configure wave -namecolwidth 120 -valuecolwidth 90 -timelineunits ns
+
+# Dynamic build only: the 16 two-bit counters and the prediction made in Decode.
+if {[info exists DYNAMIC] && $DYNAMIC} {
+    catch {
+        add wave -group {Branch predictor} -label {BHT counters} -radix binary /cpu_top/u_cpu/g_dynamic/u_bp/bht
+        add wave -group {Branch predictor} -label {PredT (Decode)} /cpu_top/u_cpu/pred_t
+    }
+}
